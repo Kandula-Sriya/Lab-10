@@ -47,9 +47,8 @@ public class LoginFrame extends JFrame {
                 App.exit();
             }
         });
-        setSize(980, 620);
         setMinimumSize(new Dimension(860, 560));
-        setLocationRelativeTo(null);
+        Theme.fitToScreen(this, 980, 620);
         JPanel root = new JPanel(new GridLayout(1, 2));
         root.add(brandPanel());
         root.add(formPanel());
