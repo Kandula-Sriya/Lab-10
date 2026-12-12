@@ -53,8 +53,7 @@ public class MainFrame extends JFrame {
             }
         });
         setMinimumSize(new Dimension(1120, 700));
-        setSize(1320, 820);
-        setLocationRelativeTo(null);
+        Theme.fitToScreen(this, 1320, 820);
 
         JPanel root = new JPanel(new BorderLayout());
         root.add(buildSidebar(), BorderLayout.WEST);
