@@ -9,11 +9,33 @@ import java.sql.Statement;
 import java.sql.Types;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Shared JDBC helpers for the DAOs (null-safe parameter binding and column reading). */
+/**
+ * Shared JDBC helpers for the DAOs (null-safe parameter binding and column reading).
+ *
+ * <p>Date-times are stored in UTC. MySQL in Docker runs in UTC, so the demo rows that init.sql
+ * creates with {@code DEFAULT CURRENT_TIMESTAMP} are UTC; the app converts its own local times to
+ * UTC when writing and back to the computer's time zone when reading, so both agree on screen.
+ */
 public abstract class JdbcSupport {
+
+    static final ZoneId DB_ZONE = ZoneOffset.UTC;
+
+    /** Local wall-clock time of this computer to the UTC time stored in the database. */
+    static LocalDateTime toDb(LocalDateTime local) {
+        return local == null ? null
+                : local.atZone(ZoneId.systemDefault()).withZoneSameInstant(DB_ZONE).toLocalDateTime();
+    }
+
+    /** UTC time stored in the database to the local wall-clock time of this computer. */
+    static LocalDateTime fromDb(LocalDateTime utc) {
+        return utc == null ? null
+                : utc.atZone(DB_ZONE).withZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime();
+    }
 
     @FunctionalInterface
     protected interface RowMapper<T> {
@@ -71,7 +93,7 @@ public abstract class JdbcSupport {
             } else if (p instanceof Enum<?> e) {
                 ps.setString(idx, e.name());
             } else if (p instanceof LocalDateTime t) {
-                ps.setObject(idx, t);
+                ps.setObject(idx, toDb(t));
             } else if (p instanceof LocalDate d) {
                 ps.setObject(idx, d);
             } else if (p instanceof BigDecimal b) {
@@ -89,7 +111,7 @@ public abstract class JdbcSupport {
     }
 
     protected static LocalDateTime dateTime(ResultSet rs, String col) throws SQLException {
-        return rs.getObject(col, LocalDateTime.class);
+        return fromDb(rs.getObject(col, LocalDateTime.class));
     }
 
     protected static LocalDate date(ResultSet rs, String col) throws SQLException {
