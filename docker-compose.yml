@@ -1,0 +1,30 @@
+name: internlink
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: internlink-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: internlink
+      MYSQL_USER: internlink_app
+      MYSQL_PASSWORD: internlink_pass
+    command: >
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3307:3306"   # host port 3307 so it never clashes with a local MySQL on 3306
+    volumes:
+      - internlink-data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      # TCP check against the seeded table: only passes once init.sql has finished and the real server is up
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -uinternlink_app -pinternlink_pass -e 'SELECT 1 FROM internlink.users LIMIT 1' internlink"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+
+volumes:
+  internlink-data:
