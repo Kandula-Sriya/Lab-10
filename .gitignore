@@ -1,0 +1,20 @@
+# Build output
+target/
+dist/
+*.class
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+nbproject/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local overrides (may hold passwords)
+config/db.properties
