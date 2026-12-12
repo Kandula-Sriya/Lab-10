@@ -1,7 +1,7 @@
 # Demo Script (10-15 minutes)
 
-All demo accounts use the password `password123`. Start from a fresh database (`scripts\6-reset-database.bat`)
-so the data matches this script.
+All demo accounts use the password `password123`. Start from a fresh database (`docker compose down -v`, then
+`docker compose up -d`) so the data matches this script.
 
 ## 0. Opening (1 min)
 - Problem: internship placement runs on email chains between students, career offices and HR. Nothing is

@@ -93,7 +93,7 @@ public final class Database {
         String state = e.getSQLState() == null ? "" : e.getSQLState();
         int code = e.getErrorCode();
         if (state.startsWith("08") || e instanceof java.sql.SQLTransientConnectionException) {
-            return "Cannot reach the database. Start Docker Desktop and run scripts\\START-INTERNLINK.bat (or 2-start-database.bat), then try again.";
+            return "Cannot reach the database. Start Docker Desktop and run 'docker compose up -d' in the InternLink folder, then try again.";
         }
         if (code == 1062 || state.equals("23505") || (state.startsWith("23") && msg(e).contains("duplicate"))) {
             return "A record with the same unique value (username, email or name) already exists.";

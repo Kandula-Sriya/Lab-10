@@ -61,13 +61,15 @@ validation in every form. Database errors appear as friendly messages instead of
 
 ## 5. Quick start (Windows)
 
-You need **Java 17+** and **Docker Desktop**. The `scripts` folder next to this one does everything:
+Prerequisites: **Java 17+** and **Docker Desktop** (running). From this folder:
 
-1. `scripts\0-check-system.bat`: shows what this computer already has and what is missing.
-2. `scripts\1-install-missing.bat`: only if something is missing. Installs Java 21 and/or Docker Desktop with winget.
-3. `scripts\START-INTERNLINK.bat`: starts MySQL in Docker, builds the app if needed and launches it.
+```bat
+docker compose up -d
+mvnw.cmd clean package
+java -jar target\internlink.jar
+```
 
-See `scripts/README.md` for every script.
+The first `docker compose up -d` downloads the MySQL 8 image (about 150 MB) and loads the schema and demo data.
 
 ### Manual start (any OS)
 
@@ -152,11 +154,13 @@ com.internlink
 - user CRUD;
 - permission checks across enterprises and roles;
 - password change and profile updates;
-- the dashboard numbers.
+- the dashboard numbers;
+- that date-times are stored in UTC and shown in local time (demo rows and app rows agree).
 
 ## 9. Documentation
 
-- [`docs/diagrams.md`](docs/diagrams.md): use case, class, sequence, state and ER diagrams.
+- [`docs/diagrams.md`](docs/diagrams.md): use case, class, sequence, state and ER diagrams (Mermaid source).
+- [`docs/diagrams/`](docs/diagrams): the same diagrams as images, as used in the presentation.
 - [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md): a 10-15 minute presentation and demo walkthrough.
 - [`docs/screenshots/`](docs/screenshots): the screenshots the course requires (list of what to capture inside).
 
@@ -164,7 +168,7 @@ com.internlink
 
 | Problem | Fix |
 |---|---|
-| Login screen shows "Cannot reach the database" | Start Docker Desktop, run `scripts\2-start-database.bat`, then click Sign in again |
+| Login screen shows "Cannot reach the database" | Start Docker Desktop, run `docker compose up -d` in this folder, then click Sign in again |
 | Port 3307 already in use | Change `"3307:3306"` in `docker-compose.yml` and the port in `config/db.properties` |
-| Want fresh demo data | `scripts\6-reset-database.bat` (deletes all data and reloads `init.sql`) |
-| `java` not found or version below 17 | Install Temurin JDK 21 (`scripts\1-install-missing.bat`) |
+| Want fresh demo data | `docker compose down -v`, then `docker compose up -d` (deletes all data and reloads `init.sql`) |
+| `java` not found or version below 17 | Install Java 17 or later, for example Temurin JDK 21 from https://adoptium.net |
