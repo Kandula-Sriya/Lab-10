@@ -1,7 +1,8 @@
 # InternLink - Design Diagrams
 
-These diagrams are written in Mermaid, so GitHub renders them in place. To get images for slides, paste a
-diagram into https://mermaid.live and export it as PNG or SVG.
+These diagrams are written in Mermaid, so GitHub renders them in place. Rendered images are in
+[`diagrams/`](diagrams): a landscape UML use case diagram, the class diagram split into a domain view and a
+layers view, the work request flow, the application states and the ER diagram.
 
 ---
 
