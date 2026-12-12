@@ -46,6 +46,13 @@ public final class Theme {
             UIManager.put("Component.focusWidth", 1);
             UIManager.put("Button.default.background", PRIMARY);
             UIManager.put("Button.default.foreground", Color.WHITE);
+            // FlatLaf paints a focused default button almost white, which hid the white label
+            // (blank "Yes"/"OK"/"Close" buttons in dialogs). Keep every state blue.
+            UIManager.put("Button.default.focusedBackground", PRIMARY);
+            UIManager.put("Button.default.hoverBackground", PRIMARY_DARK);
+            UIManager.put("Button.default.pressedBackground", PRIMARY_DARK);
+            UIManager.put("Button.default.borderColor", PRIMARY_DARK);
+            UIManager.put("Button.default.focusedBorderColor", PRIMARY_DARK);
             UIManager.put("Component.accentColor", PRIMARY);
             UIManager.put("TabbedPane.selectedBackground", Color.WHITE);
         } catch (Exception e) {
@@ -54,6 +61,23 @@ public final class Theme {
             } catch (Exception ignored) {
                 // default Swing look and feel
             }
+        }
+    }
+
+    /**
+     * Sizes a window to the preferred size, shrunk to the usable screen area (the taskbar excluded),
+     * and centres it there. On small screens the window opens maximized so nothing is cut off.
+     */
+    public static void fitToScreen(java.awt.Frame window, int width, int height) {
+        java.awt.Rectangle area = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+        java.awt.Dimension min = window.getMinimumSize();
+        int w = Math.min(width, area.width);
+        int h = Math.min(height, area.height);
+        window.setSize(w, h);
+        window.setLocation(area.x + (area.width - w) / 2, area.y + (area.height - h) / 2);
+        if (w < width || h < height || w < min.width || h < min.height) {
+            window.setMinimumSize(new java.awt.Dimension(Math.min(min.width, area.width), Math.min(min.height, area.height)));
+            window.setExtendedState(window.getExtendedState() | java.awt.Frame.MAXIMIZED_BOTH);
         }
     }
 
