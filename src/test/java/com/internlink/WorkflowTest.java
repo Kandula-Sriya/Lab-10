@@ -57,6 +57,8 @@ class WorkflowTest {
             }
         }
         try (Connection c = Database.getConnection(); Statement st = c.createStatement()) {
+            // Like MySQL in Docker, load the demo data with the database clock in UTC.
+            st.execute("SET TIME ZONE 'UTC'");
             for (String stmt : clean.toString().split(";\\s*\n")) {
                 if (!stmt.isBlank()) {
                     st.execute(stmt);
@@ -280,5 +282,37 @@ class WorkflowTest {
         assertEquals(1, Services.REPORTS.interviewer(login("interviewer1")).second());
         assertTrue(Services.REPORTS.company(login("hradmin")).first() >= 1);
         assertTrue(Services.REPORTS.student(login("student1")).first() >= 1);
+    }
+
+    @Test
+    @Order(9)
+    void timestampsShowInLocalTimeForSeedAndAppRows() {
+        // Regression: demo rows (database clock, UTC) showed hours in the future next to rows the app wrote.
+        java.util.TimeZone original = java.util.TimeZone.getDefault();
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("America/Toronto"));
+        try {
+            UserAccount careerOffice = login("uadmin");
+            LocalDateTime now = LocalDateTime.now();
+            for (UserAccount u : Services.USERS.listManagedUsers(careerOffice)) {
+                assertFalse(u.getCreatedAt().isAfter(now.plusMinutes(1)),
+                        "Seed row " + u.getUsername() + " is in the future: " + u.getCreatedAt());
+                assertTrue(u.getCreatedAt().isAfter(now.minusHours(1)),
+                        "Seed row " + u.getUsername() + " is hours in the past: " + u.getCreatedAt());
+            }
+            UserAccount draft = new UserAccount();
+            draft.setFullName("Clock Student");
+            draft.setUsername("clockstudent");
+            draft.setEmail("clock.student@lakeview.example.edu");
+            draft.setProgram("BSc Software Engineering");
+            draft.setGpa(new BigDecimal("3.0"));
+            UserAccount created = Services.USERS.createManagedUser(careerOffice, draft, "secret123");
+            UserAccount reloaded = Services.USERS.listManagedUsers(careerOffice).stream()
+                    .filter(u -> u.getId() == created.getId()).findFirst().orElseThrow();
+            assertTrue(java.time.Duration.between(reloaded.getCreatedAt(), LocalDateTime.now()).abs().toMinutes() < 2,
+                    "App-written time did not round-trip: " + reloaded.getCreatedAt());
+            Services.USERS.deleteManagedUser(careerOffice, created.getId());
+        } finally {
+            java.util.TimeZone.setDefault(original);
+        }
     }
 }
